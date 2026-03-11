@@ -1,0 +1,198 @@
+# ==========================================
+# MurderMystery 奖励系统配置
+# ==========================================
+# 每个事件可以配置经验(Experience)和硬币(Coins)奖励
+# 支持角色倍率和条件奖励
+
+# 游戏结果奖励
+GameResult:
+  # 胜利奖励
+  Win:
+    Experience: 200
+    Coins: 50
+    # 角色倍率（可选）
+    RoleMultipliers:
+      MURDERER: 1.5    # 杀手胜利获得1.5倍奖励
+      DETECTIVE: 1.2   # 侦探胜利获得1.2倍奖励
+      INNOCENT: 1.0    # 平民胜利获得1.0倍奖励
+  
+  # 失败奖励（参与奖）
+  Loss:
+    Experience: 50
+    Coins: 10
+  
+  # 平局奖励（时间耗尽等）
+  Draw:
+    Experience: 100
+    Coins: 25
+
+# 击杀奖励
+Combat:
+  # 击杀敌人
+  Kill:
+    Experience: 50
+    Coins: 10
+    Description: "击杀"
+  
+  # 首杀奖励（本局第一个击杀）
+  FirstBlood:
+    Experience: 30
+    Coins: 15
+    Description: "首杀"
+  
+  # 连杀奖励（连续击杀不死亡）
+  KillingSpree:
+    Enabled: true
+    # 连杀数 -> 奖励
+    Streaks:
+      3:
+        Experience: 50
+        Coins: 20
+        Description: "三连杀"
+      5:
+        Experience: 100
+        Coins: 40
+        Description: "五连杀"
+      7:
+        Experience: 200
+        Coins: 80
+        Description: "大杀特杀"
+
+# 金锭收集奖励
+Gold:
+  # 每个金锭的奖励
+  PerGold:
+    Experience: 5
+    Coins: 2
+    Description: "收集金锭"
+  
+  # 金锭里程碑奖励
+  Milestones:
+    Enabled: true
+    Thresholds:
+      5:
+        Experience: 20
+        Coins: 10
+        Description: "收集5个金锭"
+      10:
+        Experience: 50
+        Coins: 25
+        Description: "收集10个金锭"
+      20:
+        Experience: 100
+        Coins: 50
+        Description: "收集20个金锭"
+
+# 存活奖励
+Survival:
+  # 每分钟存活奖励
+  PerMinute:
+    Experience: 10
+    Coins: 3
+    Description: "存活"
+  
+  # 存活到游戏结束（额外奖励）
+  SurviveToEnd:
+    Experience: 50
+    Coins: 20
+    Description: "存活到最后"
+
+# 特殊事件奖励
+Special:
+  # 侦探之弓相关
+  DetectiveBow:
+    # 平民拾取侦探之弓
+    PickupAsBystander:
+      Experience: 30
+      Coins: 15
+      Description: "拾取侦探之弓"
+    
+    # 使用侦探之弓击杀凶手
+    KillMurdererWithBow:
+      Experience: 100
+      Coins: 50
+      Description: "用侦探之弓击杀凶手"
+  
+  # 最后一人存活
+  LastManStanding:
+    Experience: 80
+    Coins: 30
+    Description: "最后的希望"
+  
+  # 完美游戏（杀手杀死所有人且不被发现）
+  PerfectGame:
+    Experience: 300
+    Coins: 100
+    Description: "完美犯罪"
+  
+  # 英雄救场（作为最后一个平民击杀凶手）
+  ClutchKill:
+    Experience: 150
+    Coins: 60
+    Description: "英雄救场"
+
+# 角色特定奖励
+RoleSpecific:
+  # 侦探专属
+  Detective:
+    # 成功保护平民（游戏胜利且有平民存活）
+    ProtectInnocents:
+      MinInnocentsAlive: 3
+      Experience: 80
+      Coins: 30
+      Description: "成功保护平民"
+  
+  # 杀手专属
+  Murderer:
+    # 快速胜利（5分钟内结束游戏）
+    QuickVictory:
+      MaxSeconds: 300
+      Experience: 100
+      Coins: 40
+      Description: "闪电战"
+    
+    # 隐秘击杀（未被任何人看到）
+    StealthKill:
+      Experience: 20
+      Coins: 10
+      Description: "隐秘击杀"
+  
+  # 平民专属
+  Innocent:
+    # 成功兑换弓箭
+    ObtainBow:
+      Experience: 25
+      Coins: 10
+      Description: "获得弓箭"
+
+# 惩罚系统（可选）
+Penalties:
+  Enabled: true
+  
+  # 误杀队友
+  TeamKill:
+    Experience: -30
+    Coins: -10
+    Description: "误杀队友"
+  
+  # 过早离开游戏
+  QuitEarly:
+    Experience: -50
+    Coins: -20
+    Description: "提前离开"
+
+# 显示设置
+Display:
+  # 游戏结束时显示奖励详情
+  ShowRewardSummary: true
+  
+  # 实时显示奖励（击杀时立即显示+50经验）
+  ShowInstantRewards: true
+  
+  # 奖励消息格式
+  Format:
+    Prefix: "&6[奖励] "
+    ExperienceColor: "&b"
+    CoinsColor: "&e"
+    PositiveColor: "&a"
+    NegativeColor: "&c"

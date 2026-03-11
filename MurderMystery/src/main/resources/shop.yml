@@ -1,0 +1,353 @@
+# ========================================
+#           商店配置文件
+# ========================================
+
+# 刀具商店配置
+Knives:
+  # 刀具类型定义
+  Types:
+    WOODEN_SWORD:
+      DisplayName: "&6木剑"
+      Material: WOODEN_SWORD
+      Price: 5000
+      Lore:
+        - "&7基础刀具"
+        - "&7击杀粒子: &e火花"
+        - "&7击杀音效: &e木头碰撞"
+      Particle: "VILLAGER_HAPPY"
+      Sound: "BLOCK_WOOD_HIT"
+      
+    IRON_SWORD:
+      DisplayName: "&7铁剑"
+      Material: IRON_SWORD
+      Price: 0
+      Lore:
+        - "&7默认刀具"
+        - "&7击杀粒子: &7烟雾"
+        - "&7击杀音效: &7金属碰撞"
+      Particle: "SMOKE_NORMAL"
+      Sound: "BLOCK_ANVIL_LAND"
+      Default: true
+      
+    GOLDEN_SWORD:
+      DisplayName: "&e金剑"
+      Material: GOLDEN_SWORD
+      Price: 15000
+      Lore:
+        - "&7华丽刀具"
+        - "&7击杀粒子: &e金色光芒"
+        - "&7击杀音效: &e金属共鸣"
+      Particle: "VILLAGER_HAPPY"
+      Sound: "BLOCK_BELL_USE"
+      
+    DIAMOND_SWORD:
+      DisplayName: "&b钻石剑"
+      Material: DIAMOND_SWORD
+      Price: 30000
+      Lore:
+        - "&7高级刀具"
+        - "&7击杀粒子: &b钻石闪光"
+        - "&7击杀音效: &b水晶碰撞"
+      Particle: "FIREWORKS_SPARK"
+      Sound: "BLOCK_AMETHYST_BLOCK_HIT"
+      
+    BONE:
+      DisplayName: "&f骨头棒"
+      Material: BONE
+      Price: 20000
+      Lore:
+        - "&7特殊刀具"
+        - "&7击杀粒子: &f骨粉"
+        - "&7击杀音效: &f骨头断裂"
+      Particle: "BONE_MEAL"
+      Sound: "ENTITY_SKELETON_HURT"
+      
+    BLAZE_ROD:
+      DisplayName: "&c烈焰棒"
+      Material: BLAZE_ROD
+      Price: 25000
+      Lore:
+        - "&7传奇刀具"
+        - "&7击杀粒子: &c火焰"
+        - "&7击杀音效: &c烈焰燃烧"
+      Particle: "FLAME"
+      Sound: "ENTITY_BLAZE_SHOOT"
+
+# 遗言商店配置
+DeathWords:
+  # 遗言列表（ID从0开始，0为默认免费遗言）
+  Words:
+    0:
+      Text: "&7我死的太快，没来得及留遗言..."
+      Price: 0
+      Default: true
+      
+    1:
+      Text: "&e我还会回来的！"
+      Price: 500
+      
+    2:
+      Text: "&c是谁在暗算本尊？"
+      Price: 500
+      
+    3:
+      Text: "&a这波啊，这波是肉身探草！"
+      Price: 600
+      
+    4:
+      Text: "&b这刀法，我愿称之为绝活！"
+      Price: 600
+      
+    5:
+      Text: "&d为什么我的屏幕变黑了？"
+      Price: 700
+      
+    6:
+      Text: "&6我发誓我只是路过..."
+      Price: 700
+      
+    7:
+      Text: "&c我的金锭啊！！！"
+      Price: 800
+      
+    8:
+      Text: "&e我刚刚还想说凶手在...呃。"
+      Price: 800
+      
+    9:
+      Text: "&a凶手绝对是个老手！"
+      Price: 900
+      
+    10:
+      Text: "&b这地面还挺凉快的。"
+      Price: 900
+      
+    11:
+      Text: "&d我先走一步，兄弟们顶住！"
+      Price: 1000
+      
+    12:
+      Text: "&6下辈子我要当凶手！"
+      Price: 1000
+      
+    13:
+      Text: "&c说好的和平解决呢？"
+      Price: 1200
+      
+    14:
+      Text: "&e你看我还有抢救的余地吗？"
+      Price: 1200
+      
+    15:
+      Text: "&a这就领盒饭了？导演加钱！"
+      Price: 1500
+      
+    16:
+      Text: "&b其实我刚才是假装死掉的。"
+      Price: 1500
+      
+    17:
+      Text: "&d不要踩我的尸体，谢谢！"
+      Price: 1800
+      
+    18:
+      Text: "&6我的走位还是不够骚啊..."
+      Price: 1800
+      
+    19:
+      Text: "&c是谁蒙蔽了我的双眼？"
+      Price: 2000
+      
+    20:
+      Text: "&e我这叫战略性撤退！"
+      Price: 2000
+      
+    21:
+      Text: "&a只要我躺的够平，就没人能发现我。"
+      Price: 2500
+      
+    22:
+      Text: "&b我只是想安静的做个美男子。"
+      Price: 2500
+      
+    23:
+      Text: "&d这游戏体验极差，我要退款！"
+      Price: 3000
+      
+    24:
+      Text: "&6这把飞刀是不是装了追踪器？"
+      Price: 3000
+      
+    25:
+      Text: "&c别看我了，快跑啊！"
+      Price: 3500
+      
+    26:
+      Text: "&e导演，这剧本不对啊！"
+      Price: 3500
+      
+    27:
+      Text: "&a我大意了啊，没有闪。"
+      Price: 4000
+      
+    28:
+      Text: "&b年轻人不讲武德！"
+      Price: 4000
+      
+    29:
+      Text: "&d耗子尾汁！"
+      Price: 4500
+      
+    30:
+      Text: "&6为什么受伤的总是我？"
+      Price: 4500
+      
+    31:
+      Text: "&c报错：玩家已停止响应。"
+      Price: 5000
+      
+    32:
+      Text: "&e谁把灯关了？"
+      Price: 5000
+      
+    33:
+      Text: "&a我还能抢救一下，别埋太深！"
+      Price: 5500
+      
+    34:
+      Text: "&b这金锭烫手！"
+      Price: 5500
+      
+    35:
+      Text: "&d听说集齐10个金锭能召唤神龙..."
+      Price: 6000
+      
+    36:
+      Text: "&6兄弟，买挂吗？我这有复活甲。"
+      Price: 6000
+      
+    37:
+      Text: "&c刚买的复活甲怎么在CD啊！"
+      Price: 6500
+      
+    38:
+      Text: "&e别翻我口袋了，穷得叮当响。"
+      Price: 6500
+      
+    39:
+      Text: "&a谁踩我脸上了？麻烦挪一挪。"
+      Price: 7000
+      
+    40:
+      Text: "&b我觉得凶手是那个长得最帅的。"
+      Price: 7000
+      
+    41:
+      Text: "&d完了，我的私房钱还没花完！"
+      Price: 7500
+      
+    42:
+      Text: "&6原来这就是天堂的Wi-Fi密码？"
+      Price: 7500
+      
+    43:
+      Text: "&c阎王说我阳寿未尽，让我充钱。"
+      Price: 8000
+      
+    44:
+      Text: "&e刚才那刀是刮痧，这刀砍大动脉了！"
+      Price: 8000
+      
+    45:
+      Text: "&a我可是主角啊，怎么能在这里倒下！"
+      Price: 8500
+      
+    46:
+      Text: "&b我的回合，抽卡！...啊我死了。"
+      Price: 8500
+      
+    47:
+      Text: "&d等等，我还没保存游戏！"
+      Price: 9000
+      
+    48:
+      Text: "&6提示：您的体验卡已到期，请续费。"
+      Price: 9000
+      
+    49:
+      Text: "&c早知道今天就不出门了..."
+      Price: 9500
+      
+    50:
+      Text: "&e凶手哥哥轻点，我怕疼。"
+      Price: 9500
+      
+    51:
+      Text: "&a难道我就是传说中的天命炮灰？"
+      Price: 10000
+      
+    52:
+      Text: "&b教练，我还想玩游戏..."
+      Price: 10000
+      
+    53:
+      Text: "&d救命啊，有老6！"
+      Price: 12000
+      
+    54:
+      Text: "&6刚才谁扔的香蕉皮？滑死我了！"
+      Price: 12000
+      
+    55:
+      Text: "&c这地图风水不好，克我。"
+      Price: 15000
+      
+    56:
+      Text: "&e只要我闭上眼，凶手就看不见我。"
+      Price: 15000
+      
+    57:
+      Text: "&a别杀我，我只是个送快递的！"
+      Price: 20000
+      
+    58:
+      Text: "&b你的刀没有我的脸皮厚！"
+      Price: 20000
+      
+    59:
+      Text: "&d我宣布，这场比赛我躺赢了！"
+      Price: 30000
+
+# 商店GUI设置
+GUI:
+  MainShop:
+    Title: "&6&l商店"
+    Size: 27
+    Items:
+      Knives:
+        Slot: 11
+        Material: IRON_SWORD
+        DisplayName: "&c&l刀具商店"
+        Lore:
+          - "&7购买不同的刀具"
+          - "&7每种刀具都有独特的"
+          - "&7击杀粒子效果和音效"
+          - ""
+          - "&e点击打开"
+      DeathWords:
+        Slot: 15
+        Material: PAPER
+        DisplayName: "&e&l遗言商店"
+        Lore:
+          - "&7购买不同的遗言"
+          - "&7死亡时显示你的遗言"
+          - ""
+          - "&e点击打开"
+          
+  KnifeShop:
+    Title: "&c&l刀具商店"
+    Size: 54
+    
+  DeathWordShop:
+    Title: "&e&l遗言商店"
+    Size: 54

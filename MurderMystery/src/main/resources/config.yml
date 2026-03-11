@@ -1,0 +1,228 @@
+# ==========================================
+# MurderMystery Plugin Configuration
+# ==========================================
+
+# Server Configuration
+Server:
+  # Server name (auto-detected from CloudNet if available)
+  Name: "server-1"
+  
+  # Regex patterns to identify server types
+  LobbyPattern: "(?i)lobby-.*"
+  ArenaPattern: "(?i)arena-.*"
+
+# Redis Configuration (for multi-server support)
+Redis:
+  Enabled: true
+  Host: "localhost"
+  Port: 6379
+  Password: ""
+  Timeout: 2000
+  Required: false  # If true, plugin will disable if Redis connection fails
+
+# Database Configuration
+Database:
+  Type: "mysql"  # Options: mysql, mariadb, none
+  Host: "localhost"
+  Port: 3306
+  Database: "murdermystery"
+  Username: "root"
+  Password: "password"
+  
+# Game Settings
+Game:
+  # Role distribution
+  Roles:
+    # Classic mode: 1 murderer, 1 detective, rest innocent
+    Classic:
+      Enabled: true
+      Murderer: 1
+      Detective: 1
+      
+    # Multi-murderer mode
+    Multi:
+      Enabled: true
+      # Dynamic calculation based on player count
+      MurdererPerPlayers: 6  # 1 murderer per X players
+      DetectivePerPlayers: 8  # 1 detective per X players
+      
+    # Custom mode (configure exact numbers or percentages)
+    Custom:
+      Enabled: false
+      MurdererCount: 2
+      DetectiveCount: 1
+      UsePercentage: false  # If true, use percentages instead
+      MurdererPercent: 20
+      DetectivePercent: 10
+  
+  # Win conditions
+  WinConditions:
+    Classic: true  # Murderer kills all OR Innocents kill murderer
+    TimeLimit: false  # Game has time limit
+    TimeLimitSeconds: 300  # 5 minutes
+    Score: false  # Win by score
+    
+  # Countdown timers
+  Countdown:
+    Waiting: 20  # Seconds before game starts after min players reached
+    Ending: 10   # Seconds of ending phase before reset
+    
+  # Player limits
+  MinPlayers: 2
+  MaxPlayers: 16
+  
+  # Murderer sword delay (seconds before murderer gets weapon)
+  SwordDelay: 5
+  
+  # Respawn settings (NOT IMPLEMENTED - reserved for future)
+  AllowRespawn: false
+  RespawnDelay: 5
+  
+# Gold System
+Gold:
+  Enabled: true
+  SpawnAllOnStart: true # If true, spawn gold at all valid locations immediately when the game starts
+  SpawnInterval: 10  # Seconds between gold spawns
+  SpawnMode: "single"  # Options: single (one random point), all (all points)
+  LimitEnabled: true   # Prevent spawning at points that already have gold
+  MultipleAtSamePoint: false  # Allow multiple gold at same spawn point (overrides LimitEnabled)
+  
+  # Gold to bow conversion (for innocents only)
+  BowCost: 10
+  BowArrows: 3
+  
+  # Detective gold pickup (detectives collect for score, no bow exchange)
+  DetectiveGoldToArrows: false  # Currently not implemented - detectives don't exchange gold
+  ArrowsPerGold: 3  # Reserved for future feature
+
+# Weapon Settings
+Sword:
+  # Flying sword (throwable)
+  Throwable: true
+  Speed: 0.65
+  Range: 20
+  HitRadius: 0.5
+  Cooldown:
+    Throw: 5  # Seconds
+    Attack: 1  # Seconds
+    
+Bow:
+  InfiniteArrows: false
+  ArrowSpeed: 2.0
+  ArrowDamage: 100.0
+  
+  # Detective bow settings
+  Detective:
+    # Can detective manually drop the bow
+    AllowDrop: false
+    # Drop bow when detective dies
+    DropOnDeath: true
+    # Who can pick up detective bow (ANYONE, INNOCENT_ONLY, NO_MURDERER)
+    PickupRestriction: "NO_MURDERER"
+  OneHitKill: true
+
+# Spectator Settings
+Spectator:
+  # Item slots (0-8)
+  CompassSlot: 0
+  SettingsSlot: 4
+  PlayAgainSlot: 7
+  LobbySlot: 8
+  
+  # Flying speeds (1-4)
+  DefaultSpeed: 1
+  MaxSpeed: 4
+  
+  # Visibility
+  NightVision: false
+  SeeOtherSpectators: true
+
+# Corpse System (requires ProtocolLib and ViaVersion)
+Corpse:
+  Enabled: true
+  Duration: 30  # Seconds before corpse despawns (individual corpse lifetime)
+  ViewDistance: 50  # Blocks - corpse visibility range
+  ShowNameTag: true
+  Pose: "SLEEPING"  # Entity pose for corpse
+
+# Lobby Settings
+Lobby:
+  # Items in lobby inventory
+  RandomMatchItem:
+    Enabled: true
+    Slot: 0
+    Material: "CLOCK"
+    Name: "&a&l随机匹配 &7(右键)"
+    
+  MapSelectorItem:
+    Enabled: true
+    Slot: 4
+    Material: "OAK_SIGN"
+    Name: "&e&l选择地图 &7(右键)"
+    
+  StatsItem:
+    Enabled: true
+    Slot: 7
+    Material: "PLAYER_HEAD"
+    Name: "&b&l我的统计 &7(右键)"
+
+# Arena Matching Algorithm
+Matching:
+  Algorithm: "comprehensive"  # Options: same_server, fastest, balanced, comprehensive
+  
+  # Weights for comprehensive algorithm (total should be 100)
+  Weights:
+    PlayerCount: 40    # Prefer arenas closer to starting
+    Latency: 20       # Prefer same server (lower latency)
+    LoadBalance: 20   # Balance load across servers
+    MapPreference: 20 # Consider player's map preference
+    
+  # Priority settings
+  PreferSameServer: true
+  SameServerBonus: 10  # Percentage bonus for same server
+
+# Experience & Leveling
+Experience:
+  Enabled: true
+  # EXP rewards
+  Win: 100
+  Loss: 25
+  Kill: 50
+  Survival: 20  # Per minute
+  GoldPickup: 5
+  
+  # Level calculation: level * 1000 EXP needed
+  LevelMultiplier: 1000
+
+# Achievement System
+Achievements:
+  Enabled: true
+  # Achievements will be defined in a separate file
+
+# Post-Game Settings
+PostGame:
+  # Time players have to decide after game ends (seconds)
+  EndingCountdown: 15
+  # Automatically join new game (if false, send to lobby)
+  PlayAgain: false
+
+# Performance Settings
+Performance:
+  # Async operations
+  AsyncDatabase: true
+  AsyncRedis: true
+  
+  # Cache settings
+  CachePlayerStats: true
+  CacheExpireMinutes: 30
+  
+  # Update intervals (ticks, 20 ticks = 1 second)
+  ArenaUpdateInterval: 20
+  RedisUpdateInterval: 40
+
+# Debug Settings
+Debug:
+  Enabled: false
+  LogArenaUpdates: false
+  LogRedisMessages: false
+  LogDatabaseQueries: false

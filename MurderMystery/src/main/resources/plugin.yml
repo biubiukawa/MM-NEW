@@ -1,0 +1,96 @@
+name: MurderMystery
+version: ${project.version}
+main: com.minecraft.murdermystery.MurderMysteryPlugin
+api-version: 1.18
+author: CustomDev
+description: Modern Murder Mystery plugin with CloudNet and BungeeCord support
+website: https://github.com/example/murdermystery
+
+softdepend:
+  - PlaceholderAPI
+  - packetevents
+  - ProtocolLib
+  - ViaVersion
+
+commands:
+  mm:
+    description: Main MurderMystery command
+    usage: /mm <reload|info|setup>
+    permission: murdermystery.admin
+    aliases: [murdermystery]
+  mmleave:
+    description: Leave current MurderMystery game
+    usage: /mmleave
+    permission: murdermystery.leave
+    aliases: [mml]
+  mmstats:
+    description: View player statistics
+    usage: /mmstats [player]
+    permission: murdermystery.stats
+    aliases: [mms]
+  mmarena:
+    description: Open arena selection GUI
+    usage: /mmarena
+    permission: murdermystery.join
+    aliases: [mma]
+  mmservers:
+    description: View all arena servers (Admin)
+    usage: /mmservers
+    permission: murdermystery.admin
+    aliases: [mmserver]
+
+permissions:
+  murdermystery.*:
+    description: Grants all MurderMystery permissions
+    children:
+      murdermystery.admin: true
+      murdermystery.join: true
+      murdermystery.leave: true
+      murdermystery.stats: true
+      murdermystery.vip: true
+  
+  murdermystery.admin:
+    description: Admin permissions
+    default: op
+    children:
+      murdermystery.command.setup: true
+      murdermystery.command.reload: true
+      murdermystery.command.forcestart: true
+      murdermystery.command.forcestop: true
+      murdermystery.command.setlobby: true
+      
+  murdermystery.join:
+    description: Join games
+    default: true
+    
+  murdermystery.leave:
+    description: Leave games
+    default: true
+    
+  murdermystery.stats:
+    description: View statistics
+    default: true
+    
+  murdermystery.vip:
+    description: VIP features (skip full lobbies, etc)
+    default: false
+    
+  murdermystery.command.setup:
+    description: Setup arenas
+    default: op
+    
+  murdermystery.command.reload:
+    description: Reload configuration
+    default: op
+    
+  murdermystery.command.forcestart:
+    description: Force start a game
+    default: op
+    
+  murdermystery.command.forcestop:
+    description: Force stop a game
+    default: op
+    
+  murdermystery.command.setlobby:
+    description: Set lobby location
+    default: op

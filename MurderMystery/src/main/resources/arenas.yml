@@ -1,0 +1,68 @@
+# ==========================================
+# MurderMystery Arenas Configuration
+# ==========================================
+# This file stores all arena configurations
+# 
+# Location format: world:x:y:z:yaw:pitch
+# Example: world:100.5:64.0:200.5:90.0:0.0
+
+arenas:
+  # Example arena configuration
+  example_arena:
+    # Display name
+    mapName: "示例地图"
+    
+    # Enabled status
+    enabled: true
+    
+    # Player limits
+    minPlayers: 2
+    maxPlayers: 12
+    
+    # Game settings
+    startingCountdown: 20
+    gameTime: 300  # 5 minutes
+    gameMode: "CLASSIC"  # CLASSIC, MULTI, CUSTOM, TIME_LIMIT
+    
+    # Spawn points for lobby (waiting area)
+    lobbySpawn: "world:0:100:0:0:0"
+    
+    # Spawn points for game start (players spawn here when game starts)
+    spawnPoints:
+      - "world:10:100:10:0:0"
+      - "world:-10:100:10:180:0"
+      - "world:10:100:-10:90:0"
+      - "world:-10:100:-10:-90:0"
+      - "world:0:100:15:0:0"
+      - "world:0:100:-15:180:0"
+      - "world:15:100:0:90:0"
+      - "world:-15:100:0:-90:0"
+      
+    # Gold spawn points (where gold ingots spawn during game)
+    goldSpawnPoints:
+      - "world:5:100:5:0:0"
+      - "world:-5:100:5:0:0"
+      - "world:5:100:-5:0:0"
+      - "world:-5:100:-5:0:0"
+      - "world:0:100:8:0:0"
+      - "world:0:100:-8:0:0"
+      - "world:8:100:0:0:0"
+      - "world:-8:100:0:0:0"
+
+# Add more arenas below using the same format
+# 
+# arena_id:
+#   mapName: "Map Name"
+#   enabled: true
+#   minPlayers: 2
+#   maxPlayers: 16
+#   startingCountdown: 20
+#   gameTime: 300
+#   gameMode: "CLASSIC"
+#   lobbySpawn: "world:x:y:z:yaw:pitch"
+#   spawnPoints:
+#     - "world:x:y:z:yaw:pitch"
+#     - "world:x:y:z:yaw:pitch"
+#   goldSpawnPoints:
+#     - "world:x:y:z:yaw:pitch"
+#     - "world:x:y:z:yaw:pitch"
