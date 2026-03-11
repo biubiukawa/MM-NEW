@@ -110,10 +110,40 @@ public class ScoreboardManager {
                 
                 String parsedLine = parseLine(lines.get(i), player, arena);
                 
-                // Set prefix, handling length limits if any depending on server version
-                // In modern versions (1.13+), prefix can be long enough for our needs.
-                if (!parsedLine.equals(team.getPrefix())) {
-                    team.setPrefix(parsedLine);
+                // Handle pre-1.13 clients with 16-character prefix limit
+                // Split line into prefix and suffix for compatibility
+                String prefix = "";
+                String suffix = "";
+                
+                if (parsedLine.length() <= 16) {
+                    prefix = parsedLine;
+                } else {
+                    int splitIndex = 16;
+                    // 防止颜色代码被从中间切断 (即 § 在第16个字符)
+                    if (parsedLine.charAt(15) == '§') {
+                        splitIndex = 15;
+                    }
+                    
+                    prefix = parsedLine.substring(0, splitIndex);
+                    String lastColors = ChatColor.getLastColors(prefix);
+                    suffix = lastColors + parsedLine.substring(splitIndex);
+                    
+                    // 1.12.2 及以下版本 suffix 也不能超过 16 字符
+                    if (suffix.length() > 16) {
+                        suffix = suffix.substring(0, 16);
+                        // 确保截断后的 suffix 不以 § 结尾
+                        if (suffix.endsWith("§")) {
+                            suffix = suffix.substring(0, 15);
+                        }
+                    }
+                }
+                
+                if (!prefix.equals(team.getPrefix())) {
+                    team.setPrefix(prefix);
+                }
+                
+                if (!suffix.equals(team.getSuffix())) {
+                    team.setSuffix(suffix);
                 }
                 
                 if (obj.getScore(entry).getScore() != scoreIndex) {

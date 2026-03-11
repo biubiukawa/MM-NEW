@@ -44,7 +44,7 @@ public class ArenaMainGUI extends BaseGUI {
             ChatColor.translateAlternateColorCodes('&', "&d双倍麻烦"),
             ChatColor.translateAlternateColorCodes('&', "&7双倍刺激的密室杀手"),
             "",
-            ChatColor.translateAlternateColorCodes('&', "&72名&c凶手 &7· &71名&b侦探 &7· &713名&a平民"),
+            ChatColor.translateAlternateColorCodes('&', "&72名&c凶手 &7· &72名&b侦探 &7· &720名&a平民"),
             "",
             ChatColor.translateAlternateColorCodes('&', "&e▶ 点击快速加入")
         );

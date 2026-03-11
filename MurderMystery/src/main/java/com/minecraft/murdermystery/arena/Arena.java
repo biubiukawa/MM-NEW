@@ -21,6 +21,7 @@ public class Arena {
     
     private ArenaState state;
     private Map<UUID, GamePlayer> players;
+    private Map<UUID, GamePlayer> allGamePlayers;
     private List<ArenaLocation> spawnPoints;
     private ArenaLocation lobbySpawn;
     private List<ArenaLocation> goldSpawnPoints;
@@ -53,6 +54,7 @@ public class Arena {
         this.plugin = plugin;
         this.state = ArenaState.WAITING;
         this.players = new ConcurrentHashMap<>();
+        this.allGamePlayers = new ConcurrentHashMap<>();
         this.spawnPoints = new ArrayList<>();
         this.goldSpawnPoints = new ArrayList<>();
         this.spawnedGold = new ArrayList<>();

@@ -126,13 +126,18 @@ public class ThrowingSword {
                 );
 
                 // 检测击中玩家 (使用剑尖位置)
+                boolean hitValidTarget = false;
                 for (Entity entity : currentSwordTip.getWorld().getNearbyEntities(currentSwordTip, hitRadius, hitRadius, hitRadius)) {
                     if (entity instanceof Player) {
                         Player target = (Player) entity;
                         if (target.equals(player)) continue;
                         if (target.getGameMode() == GameMode.SPECTATOR) continue;
                         
-                        // 造成伤害
+                        // 检查目标是否为旁观者角色
+                        com.minecraft.murdermystery.arena.GamePlayer targetGP = plugin.getArenaManager().getGamePlayer(target.getUniqueId());
+                        if (targetGP != null && targetGP.getRole() == com.minecraft.murdermystery.arena.Role.SPECTATOR) continue;
+                        
+                        // 如果是有效的非旁观者目标，造成伤害
                         target.damage(100.0, player);
                         target.setVelocity(direction.clone().multiply(0.5).setY(0.3));
                         
@@ -147,13 +152,18 @@ public class ThrowingSword {
                         
                         currentSwordTip.getWorld().playSound(currentSwordTip, Sound.ENTITY_PLAYER_HURT, 1.0f, 1.0f);
                         
-                        cancel();
-                        armorStand.remove();
-                        if (player.isOnline() && plugin.getArenaManager().getGamePlayer(player.getUniqueId()) != null) {
-                            returnMurdererSword(player);
-                        }
-                        return;
+                        hitValidTarget = true;
+                        break;
                     }
+                }
+                
+                if (hitValidTarget) {
+                    cancel();
+                    armorStand.remove();
+                    if (player.isOnline() && plugin.getArenaManager().getGamePlayer(player.getUniqueId()) != null) {
+                        returnMurdererSword(player);
+                    }
+                    return;
                 }
 
                 // 检测撞墙
