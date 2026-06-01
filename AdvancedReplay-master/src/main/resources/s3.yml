@@ -1,0 +1,139 @@
+# ===============================================================
+# KReplay S3 存储配置文件
+# ===============================================================
+# 
+# 配置说明：
+# 1. S3 存储是一种云存储解决方案，可以跨服务器共享回放文件
+# 2. 支持兼容 S3 API 的存储服务（如 AWS S3、MinIO、阿里云OSS等）
+# 3. 修改配置后需要重启服务器或使用 /replay reload
+# 4. 确保网络连接稳定，访问速度足够快
+# 
+# ===============================================================
+
+# ==================== S3 服务端点 ====================
+# S3 服务的访问地址
+# 
+# 常见服务商的端点：
+# - AWS S3（美国东部）: https://s3.amazonaws.com/
+# - AWS S3（其他区域）: https://s3.区域.amazonaws.com/
+# - 阿里云OSS: https://oss-cn-区域.aliyuncs.com/
+# - 腾讯云COS: https://cos.区域.myqcloud.com/
+# - MinIO（自建）: http://服务器地址:端口/
+# 
+# 注意：端点必须以 / 结尾
+endpoint_url: https://example.com/
+
+# ==================== 访问凭证 ====================
+# Access Key（访问密钥）
+# 相当于用户名，用于标识身份
+# 请从您的云服务提供商控制台获取
+access_key: 123qwertz456
+
+# Secret Key（秘密密钥）
+# 相当于密码，用于签名验证
+# 请妥善保管，不要泄露给他人
+secret_key: 987yxcv654
+
+# ==================== 存储桶设置 ====================
+# 存储桶名称
+# 相当于文件夹名称，用于存储回放文件
+# 注意：
+# 1. 名称必须全局唯一（AWS S3）
+# 2. 只能包含小写字母、数字、连字符（-）
+# 3. 不能以连字符开头或结尾
+# 4. 长度限制：3-63个字符
+bucket_name: replays
+
+# ==================== 高级配置（可选） ====================
+# 
+# 以下是一些可选的高级配置，通常不需要修改
+# 如果需要使用，请取消注释并修改
+#
+# # 区域设置（某些服务商需要）
+# # region: us-east-1
+#
+# # 路径样式访问（兼容某些S3实现）
+# # path_style_access: false
+#
+# # 连接超时时间（毫秒）
+# # connection_timeout: 30000
+#
+# # 读取超时时间（毫秒）
+# # read_timeout: 60000
+#
+# # 写入超时时间（毫秒）
+# # write_timeout: 60000
+#
+# # 最大连接数
+# # max_connections: 50
+#
+# # 启用HTTPS（推荐）
+# # secure: true
+
+# ==================== 不同服务商配置示例 ====================
+# 
+# 1. AWS S3 配置示例：
+# endpoint_url: https://s3.us-east-1.amazonaws.com/
+# access_key: AKIAIOSFODNN7EXAMPLE
+# secret_key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+# bucket_name: my-replay-bucket
+#
+# 2. 阿里云OSS配置示例：
+# endpoint_url: https://oss-cn-hangzhou.aliyuncs.com/
+# access_key: LTAI4GCH1vX6DKqJWxd6****
+# secret_key: SADFFASJHJHGJHGJhgjhgJHJ****
+# bucket_name: my-replay-bucket
+#
+# 3. 腾讯云COS配置示例：
+# endpoint_url: https://cos.ap-guangzhou.myqcloud.com/
+# access_key: AKIDXXXXXXXXXXXXXXXXXXXXXXXX
+# secret_key: XXXXXXXXXXXXXXXXXXXXXXXX
+# bucket_name: my-replay-bucket-1250000000
+#
+# 4. MinIO配置示例：
+# endpoint_url: http://192.168.1.100:9000/
+# access_key: minioadmin
+# secret_key: minioadmin
+# bucket_name: replays
+#
+# ==================== 权限配置 ====================
+# 
+# S3 访问凭证需要的最小权限：
+# {
+#   "Version": "2012-10-17",
+#   "Statement": [
+#     {
+#       "Effect": "Allow",
+#       "Action": [
+#         "s3:GetObject",
+#         "s3:PutObject",
+#         "s3:DeleteObject",
+#         "s3:ListBucket"
+#       ],
+#       "Resource": [
+#         "arn:aws:s3:::your-bucket-name",
+#         "arn:aws:s3:::your-bucket-name/*"
+#       ]
+#     }
+#   ]
+# }
+#
+# ==================== 注意事项 ====================
+# 
+# 1. 费用：使用云存储会产生费用，请注意用量
+# 2. 网络：上传和下载会消耗带宽，建议在低峰期操作
+# 3. 安全：定期轮换访问密钥，使用IAM策略限制权限
+# 4. 备份：建议定期备份重要的回放文件
+# 5. 压缩：插件会自动压缩回放文件，减少存储空间
+# 6. 并发：S3存储支持多服务器同时访问，适合集群部署
+#
+# ==================== 故障排除 ====================
+# 
+# 常见问题：
+# 1. 连接失败：检查端点URL、密钥是否正确
+# 2. 权限错误：确保Access Key有足够权限
+# 3. 超时：检查网络连接，调整超时设置
+# 4. 存储桶不存在：先在控制台创建存储桶
+# 5. 区域错误：确保端点URL与存储桶区域匹配
+#
+# ===============================================================

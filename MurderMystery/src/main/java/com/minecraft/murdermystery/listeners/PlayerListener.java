@@ -12,6 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.spigotmc.event.player.PlayerSpawnLocationEvent;
 
 public class PlayerListener implements Listener {
     
@@ -21,6 +22,16 @@ public class PlayerListener implements Listener {
         this.plugin = plugin;
     }
     
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerSpawnLocation(PlayerSpawnLocationEvent event) {
+        // If this player has a pending cross-server arena join, override their spawn location
+        // directly so they never see their last logout position for even a single frame.
+        org.bukkit.Location arenaSpawn = plugin.getArenaManager().getPendingSpawnLocation(event.getPlayer().getUniqueId());
+        if (arenaSpawn != null) {
+            event.setSpawnLocation(arenaSpawn);
+        }
+    }
+
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         // Suppress default join message globally

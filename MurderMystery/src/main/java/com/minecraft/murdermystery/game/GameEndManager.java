@@ -45,6 +45,20 @@ public class GameEndManager {
     public void endGame(Arena arena, EndReason reason, GamePlayer hero) {
         arena.setState(ArenaState.ENDING);
 
+        // Stop KReplay recording
+        if (arena.getReplayId() != null) {
+            try {
+                if (Bukkit.getPluginManager().getPlugin("KReplay") != null || 
+                    Bukkit.getPluginManager().getPlugin("AdvancedReplay") != null) {
+                    me.jumper251.replay.api.ReplayAPI.getInstance().stopReplay(arena.getReplayId(), true);
+                    com.minecraft.murdermystery.utils.Logger.info("Stopped recording replay for arena " + arena.getId() + " with ID: " + arena.getReplayId());
+                }
+            } catch (Exception e) {
+                com.minecraft.murdermystery.utils.Logger.warning("Failed to stop replay for arena " + arena.getId() + ": " + e.getMessage());
+            }
+            arena.setReplayId(null);
+        }
+
         // Use allGamePlayers to include players who quit during the game
         java.util.Map<java.util.UUID, GamePlayer> allPlayers = arena.getAllGamePlayers().isEmpty() 
             ? arena.getPlayers() 

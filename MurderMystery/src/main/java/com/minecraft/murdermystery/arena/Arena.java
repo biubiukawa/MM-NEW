@@ -45,7 +45,11 @@ public class Arena {
     private ArenaLocation spectatorSpawn;
     private boolean active;
     
-    private boolean detectiveBowDropped;
+    @Getter
+    @Setter
+    private String replayId = null;
+    
+    private boolean detectiveBowDropped = false;
     private Location detectiveBowLocation;
     
     public Arena(String id, String mapName, MurderMysteryPlugin plugin) {

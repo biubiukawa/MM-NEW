@@ -1,0 +1,555 @@
+KReplay 插件 API 与指令用法说明
+====================================
+
+插件名称：KReplay
+作者：biubiukawa
+版本：基于 AdvancedReplay 重构
+
+目录：
+1. 指令用法
+2. API 使用方法
+3. 事件系统
+4. 配置说明
+5. MySQL 专属功能
+6. MySQL + S3 配合使用
+7. 权限系统详解
+8. 高级用法示例
+
+1. 指令用法
+-----------
+
+主命令：/replay 或 /rp
+
+权限节点：
+- replay.admin - 管理员权限（包含所有权限）
+- replay.command - 基础命令权限
+- replay.command.start - 录制权限
+- replay.command.stop - 停止录制权限
+- replay.command.play - 播放权限
+- replay.command.play.anon - 匿名播放权限
+- replay.command.play.uuid - UUID播放权限
+- replay.command.delete - 删除权限
+- replay.command.info - 查看信息权限
+- replay.command.list - 列表权限
+- replay.command.jump - 跳转权限
+- replay.command.leave - 离开回放权限
+- replay.command.migrate - 迁移权限
+- replay.command.reload - 重载权限
+
+子命令详解：
+
+【录制命令】
+/replay start <名称>[:时长] [玩家...]
+  说明：开始录制一个新的回放
+  参数：
+    - 名称：回放的名称（必填）
+    - 时长：自动保存时长（可选，单位：秒）
+    - 玩家：指定录制的玩家（可选，不填则录制所有在线玩家）
+  示例：
+    /replay start pvp_fight
+    /replay start arena_match:300
+    /replay start tournament Player1 Player2
+
+【停止命令】
+/replay stop [名称] [选项...]
+  说明：停止当前录制的回放
+  参数：
+    - 名称：回放名称（可选，默认当前回放）
+    - 选项：
+      -force：强制覆盖已存在的回放
+      -nosave：不保存直接丢弃
+  示例：
+    /replay stop
+    /replay stop pvp_fight
+    /replay stop pvp_fight -force
+
+【播放命令】
+/replay play <名称>
+  说明：播放一个已录制的回放
+  参数：
+    - 名称：要播放的回放名称
+  示例：
+    /replay play pvp_fight
+
+【匿名播放命令】
+/replay playanon <名称>
+  说明：以匿名模式播放回放（所有玩家名称会被替换为匿名前缀）
+  别名：/replay playanonymous, /replay anon
+  参数：
+    - 名称：要播放的回放名称
+  示例：
+    /replay playanon pvp_fight
+
+【UUID播放命令】（需要启用MySQL）
+/replay playuuid <UUID> [-mode]
+  说明：通过录制UUID播放回放（仅当启用MySQL元数据存储时可用）
+  别名：/replay playbyuuid
+  参数：
+    - UUID：回放的录制UUID
+  示例：
+    /replay playuuid 550e8400-e29b-41d4-a716-446655440000
+
+【离开命令】
+/replay leave
+  说明：离开当前正在观看的回放
+  示例：
+    /replay leave
+
+【删除命令】
+/replay delete <名称>
+  说明：删除一个已录制的回放
+  参数：
+    - 名称：要删除的回放名称
+  示例：
+    /replay delete old_replay
+
+【信息命令】
+/replay info <名称>
+  说明：查看回放的详细信息
+  参数：
+    - 名称：回放名称
+  显示信息包括：创建者、时长、玩家数量、录制质量等
+  示例：
+    /replay info pvp_fight
+
+【列表命令】
+/replay list [页码]
+  说明：列出所有已录制的回放
+  参数：
+    - 页码：查看指定页码（可选，默认第1页）
+  示例：
+    /replay list
+    /replay list 2
+
+【跳转命令】
+/replay jump <时间>
+  说明：跳转到回放的指定时间点
+  参数：
+    - 时间：要跳转的时间（秒）
+  示例：
+    /replay jump 60
+    /replay jump 180
+
+【迁移命令】
+/replay migrate <系统类型>
+  说明：迁移回放数据到不同的存储系统
+  参数：
+    - 系统类型：MYSQL, S3, LOCAL
+  示例：
+    /replay migrate MYSQL
+    /replay migrate S3
+
+【重载命令】
+/replay reload
+  说明：重载插件配置文件
+  示例：
+    /replay reload
+
+2. API 使用方法
+---------------
+
+获取 API 实例：
+```java
+ReplayAPI api = ReplayAPI.getInstance();
+```
+
+录制回放：
+```java
+// 录制所有在线玩家
+Replay replay = api.recordReplay("global_replay", sender);
+
+// 录制指定玩家
+List<Player> players = Arrays.asList(player1, player2);
+Replay replay = api.recordReplay("team_fight", sender, players);
+
+// 在指定世界录制
+Replay replay = api.recordReplay("world_replay", sender, players, "world_name");
+```
+
+播放回放：
+```java
+// 为玩家播放回放（普通模式）
+api.playReplay("replay_name", player);
+
+// 为玩家播放回放（匿名模式）
+api.playReplay("replay_name", player, ReplayPlaybackMode.ANONYMOUS);
+
+// 为玩家播放回放（真实姓名模式）
+api.playReplay("replay_name", player, ReplayPlaybackMode.REAL_NAME);
+
+// 通过UUID播放回放（需要启用MySQL）
+api.playReplayByUUID(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"), player);
+
+// 通过UUID播放回放（匿名模式）
+api.playReplayByUUID(recordingUuid, player, ReplayPlaybackMode.ANONYMOUS);
+```
+
+停止录制：
+```java
+// 停止录制并保存
+api.stopReplay("replay_name", false);
+
+// 停止录制但不保存
+api.stopReplay("replay_name", true);
+
+// 停止录制，忽略空录制
+api.stopReplay("replay_name", save, true);
+```
+
+获取当前回放信息：
+```java
+// 获取玩家正在观看的回放ID
+String replayId = api.getPlayingReplayId(player);
+
+// 获取玩家正在录制的回放ID
+String recordingId = api.getRecordingReplayId(player);
+
+// 获取匿名模式下的真实名称
+String anonymousName = api.getAnonymousName(watcher, realName);
+
+// 获取匿名模式下的真实身份
+ReplayIdentity identity = api.getRealIdentity(watcher, anonymousName);
+```
+
+回放控制：
+```java
+// 暂停/继续回放
+ReplayHelper.pauseReplay(player);
+ReplayHelper.resumeReplay(player);
+
+// 设置播放速度
+ReplayHelper.setSpeed(player, 2.0); // 2倍速
+
+// 跳转到指定时间
+api.jumpToReplayTime(player, 60); // 跳转到60秒
+```
+
+数据库相关API（需要启用MySQL）：
+```java
+// 获取回放元数据
+api.getReplayMetadata("replay_id", new Consumer<ReplayMetadata>() {
+    @Override
+    public void accept(ReplayMetadata metadata) {
+        if (metadata != null) {
+            // 处理元数据
+            player.sendMessage("创建者: " + metadata.getCreator());
+            player.sendMessage("录制UUID: " + metadata.getRecordingUuid());
+        }
+    }
+});
+
+// 获取回放参与者列表
+api.getReplayParticipants("replay_id", new Consumer<List<ReplayParticipant>>() {
+    @Override
+    public void accept(List<ReplayParticipant> participants) {
+        for (ReplayParticipant participant : participants) {
+            player.sendMessage("参与者: " + participant.getName());
+            if (participant.getUuid() != null) {
+                player.sendMessage("UUID: " + participant.getUuid());
+            }
+        }
+    }
+});
+```
+
+3. 事件系统
+-----------
+
+KReplay 提供了以下事件供开发者使用：
+
+ReplaySessionStartEvent
+  - 回放会话开始时触发
+  - 用法：@EventHandler
+  - 获取方法：event.getReplay(), event.getPlayer()
+
+ReplaySessionStopEvent
+  - 回放会话结束时触发
+  - 用法：@EventHandler
+  - 获取方法：event.getReplay(), event.getPlayer()
+
+ReplayRecordStartEvent
+  - 开始录制时触发
+  - 用法：@EventHandler
+  - 获取方法：event.getReplay()
+
+ReplayRecordStopEvent
+  - 停止录制时触发
+  - 用法：@EventHandler
+  - 获取方法：event.getReplay()
+
+示例代码：
+```java
+@EventHandler
+public void onReplayStart(ReplaySessionStartEvent event) {
+    Player player = event.getPlayer();
+    Replay replay = event.getReplay();
+    player.sendMessage("开始观看回放: " + replay.getId());
+}
+```
+
+4. 配置说明
+-----------
+
+主要配置文件：
+
+config.yml - 主配置文件
+  - general.max_length: 最大录制时长
+  - general.use_mysql: 是否使用MySQL
+  - general.store_metadata_mysql: 是否存储元数据到MySQL
+  - general.use_s3: 是否使用S3存储
+  - general.server_name: 服务器名称
+  - general.quality: 录制质量（low/medium/high）
+  - replaying.end.pause_last_tick: 结束时暂停
+  - replaying.anonymous.prefix: 匿名前缀
+  - replaying.real_name.prefix: 实名前缀（新增）
+  - recording.blocks.enabled: 是否录制方块
+  - recording.entities.enabled: 是否录制实体
+  - recording.chat.enabled: 是否录制聊天
+
+mysql.yml - 数据库配置
+  - host: 数据库地址
+  - port: 端口
+  - username: 用户名
+  - password: 密码
+  - database: 数据库名
+  - prefix: 表前缀
+  - worlds: 世界列表
+
+s3.yml - S3存储配置
+  - endpoint_url: S3端点
+  - access_key: 访问密钥
+  - secret_key: 秘密密钥
+  - bucket_name: 存储桶名称
+
+5. MySQL 专属功能
+-----------------
+
+启用 MySQL 数据库后，可以使用以下额外功能：
+
+5.1 UUID 播放功能
+- 每个回放录制时会生成一个唯一的 recording_uuid
+- 可以通过 UUID 直接播放回放，无需知道回放名称
+- 命令：/replay playuuid <UUID>
+- API：playReplayByUUID(UUID, Player)
+
+5.2 元数据查询
+- 获取回放的详细信息（创建者、时间、世界等）
+- 获取回放参与者列表（包含玩家UUID）
+- 支持跨服务器查询回放信息
+
+5.3 多服务器支持
+- 不同服务器可以使用不同的 server_name
+- 通过表前缀区分不同服务器的数据
+- 支持跨服务器的回放管理
+
+5.4 文件存储到MySQL
+- 回放文件可以直接存储在MySQL的LONGBLOB字段中
+- 适合小型服务器或测试环境
+- 配置：use_mysql: true，use_s3: false
+
+6. MySQL + S3 配合使用
+----------------------
+
+当同时启用 MySQL 和 S3 时，可以实现最优的存储方案：
+
+6.1 存储架构
+- MySQL：存储回放元数据、索引和UUID映射
+- S3：存储实际的回放文件（.replay文件）
+- 本地：缓存常用回放文件
+
+6.2 配置示例
+```yaml
+# config.yml
+general:
+  use_mysql: true
+  store_metadata_mysql: true
+  use_s3: true
+
+# mysql.yml
+host: mysql.example.com
+port: 3306
+username: replay_user
+password: replay_pass
+database: replay_db
+prefix: "server1_"
+
+# s3.yml
+endpoint_url: https://s3.amazonaws.com
+access_key: YOUR_ACCESS_KEY
+secret_key: YOUR_SECRET_KEY
+bucket_name: replay-bucket
+```
+
+6.3 优势
+- **高性能**：元数据查询快速，文件存储可扩展
+- **高可用**：S3 提供可靠的文件存储
+- **分布式**：支持多个服务器共享回放数据
+- **成本效益**：冷数据存储在 S3，热数据缓存本地
+
+6.4 自动迁移
+- 从MySQL迁移到S3：/replay migrate S3
+- 从S3迁移到MySQL：/replay migrate MYSQL
+- 迁移过程会保留所有元数据
+
+7. 权限系统详解
+---------------
+
+权限层级结构：
+```
+replay.admin (管理员权限)
+├── replay.command (基础命令权限)
+│   ├── replay.command.start
+│   ├── replay.command.stop
+│   ├── replay.command.play
+│   │   ├── replay.command.play.anon
+│   │   └── replay.command.play.uuid
+│   ├── replay.command.delete
+│   ├── replay.command.info
+│   ├── replay.command.list
+│   ├── replay.command.jump
+│   ├── replay.command.leave
+│   ├── replay.command.migrate
+│   └── replay.command.reload
+```
+
+权限配置示例（permissions.yml）：
+```yaml
+  # 管理员组
+  admin:
+    permissions:
+    - replay.admin
+    
+  # 普通玩家组
+  player:
+    permissions:
+    - replay.command.play
+    - replay.command.list
+    - replay.command.info
+    - replay.command.leave
+    
+  # 观察员组
+  spectator:
+    permissions:
+    - replay.command.play
+    - replay.command.play.anon
+    - replay.command.list
+    - replay.command.info
+    - replay.command.jump
+    - replay.command.leave
+```
+
+8. 高级用法示例
+---------------
+
+8.1 实名回放前缀功能
+```java
+// 配置文件设置
+replaying:
+  real_name:
+    prefix: "[回放] "  // NPC显示为 [回放] PlayerName
+
+// API使用
+Replayer replayer = ReplayHelper.replaySessions.get(player.getName());
+String displayName = replayer.getDisplayName("Steve");  // 返回 "[回放] Steve"
+String originalName = replayer.getOriginalName("Steve"); // 返回 "Steve"
+```
+
+8.2 匿名模式完整示例
+```java
+// 开始匿名播放
+api.playReplay("replay_name", player, ReplayPlaybackMode.ANONYMOUS);
+
+// 获取匿名名称映射
+String anonymousName = api.getAnonymousName(player, "Steve");
+// 返回：ATG_Steve（ATG是配置的前缀）
+
+// 从匿名名称获取真实身份
+ReplayIdentity identity = api.getRealIdentity(player, "ATG_Steve");
+if (identity != null) {
+    String realName = identity.getName();
+    UUID realUUID = identity.getUuid();
+}
+```
+
+8.3 自定义回放存储器
+```java
+public class CustomReplaySaver implements IReplaySaver {
+    @Override
+    public void save(String replayId, ReplayData data) {
+        // 自定义保存逻辑（如Redis、MongoDB等）
+    }
+    
+    @Override
+    public ReplayData load(String replayId) {
+        // 自定义加载逻辑
+        return null;
+    }
+    
+    // 实现其他必要方法...
+}
+
+// 注册自定义存储器
+ReplayAPI.getInstance().registerReplaySaver(new CustomReplaySaver());
+```
+
+8.4 钩子系统示例
+```java
+public class MyReplayHook implements IReplayHook {
+    @Override
+    public void onRecordStart(Replay replay) {
+        Bukkit.broadcastMessage("开始录制: " + replay.getId());
+    }
+    
+    @Override
+    public void onRecordStop(Replay replay) {
+        Bukkit.broadcastMessage("录制结束: " + replay.getId());
+    }
+}
+
+// 注册钩子
+ReplayAPI.getInstance().getHookManager().registerHook(new MyReplayHook());
+```
+
+9. 完整命令列表
+---------------
+
+所有可用命令及其别名：
+
+/replay 或 /rp - 主命令
+├── start <名称>[:时长] [玩家...] - 开始录制
+├── stop [名称] [-force|-nosave] - 停止录制
+├── play <名称> - 播放回放
+├── playanon <名称> - 匿名模式播放回放
+│   ├── playanonymous <名称> - 别名
+│   └── anon <名称> - 别名
+├── playuuid <UUID> - 通过UUID播放回放（需要MySQL）
+│   └── playbyuuid <UUID> - 别名
+├── leave - 离开回放
+├── delete <名称> - 删除回放
+├── info <名称> - 查看回放信息
+├── list [页码] - 列出回放
+├── jump <时间> - 跳转到指定时间
+├── migrate <系统类型> - 迁移数据
+└── reload - 重载配置
+
+10. 常见问题解答
+---------------
+
+Q: 如何启用MySQL存储？
+A: 在config.yml中设置use_mysql: true，并配置mysql.yml
+
+Q: UUID播放功能需要什么条件？
+A: 需要启用MySQL并设置store_metadata_mysql: true
+
+Q: 实名前缀和匿名前缀有什么区别？
+A: 实名前缀在正常播放时显示，匿名前缀在匿名模式下替换真实名称
+
+Q: 如何同时使用MySQL和S3？
+A: 设置use_mysql: true和use_s3: true，元数据存MySQL，文件存S3
+
+Q: 回放文件可以存储在MySQL中吗？
+A: 可以，当use_mysql: true且use_s3: false时，文件存储在MySQL的LONGBLOB字段
+
+====================================
+文档更新日期：2026年1月
+====================================

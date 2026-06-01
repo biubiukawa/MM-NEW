@@ -1,0 +1,61 @@
+name: KReplay
+version: '1.0'
+main: me.jumper251.replay.ReplaySystem
+author: biubiukawa
+depend: [ProtocolLib]
+api-version: 1.13
+commands:
+  replay:
+    description: 主回放命令
+    aliases: [rp]
+    permission: replay.command
+
+permissions:
+  replay.command:
+    description: 所有命令的基础权限
+    default: op
+  replay.command.start:
+    description: 允许开始录制
+    default: op
+  replay.command.stop:
+    description: 允许停止录制
+    default: op
+  replay.command.info:
+    description: 允许查看回放信息
+    default: op
+  replay.command.play:
+    description: 允许播放回放
+    default: op
+  replay.command.play.anon:
+    description: 允许以匿名模式播放回放
+    default: op
+  replay.command.play.uuid:
+    description: 允许通过UUID播放回放
+    default: op
+  replay.command.reload:
+    description: 允许重载配置
+    default: op
+  replay.command.overview:
+    description: 允许查看概览
+    default: op
+  replay.command.list:
+    description: 允许列出所有回放
+    default: op
+  replay.command.migrate:
+    description: 允许迁移回放
+    default: op
+  replay.command.delete:
+    description: 允许删除回放
+    default: op
+  replay.command.jump:
+    description: 允许时间跳跃
+    default: op
+  replay.command.leave:
+    description: 允许离开回放
+    default: op
+  replay.admin:
+    description: 所有权限
+    default: op
+    children:
+      replay.command: true
+      notifications: true

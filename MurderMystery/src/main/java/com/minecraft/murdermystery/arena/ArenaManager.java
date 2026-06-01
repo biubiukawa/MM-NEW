@@ -296,6 +296,30 @@ public class ArenaManager {
         arena.setGameStartTime(gameStartTime);
         arena.broadcast("§a游戏开始！");
         
+        // Start KReplay recording
+        try {
+            if (Bukkit.getPluginManager().getPlugin("KReplay") != null || 
+                Bukkit.getPluginManager().getPlugin("AdvancedReplay") != null) {
+                
+                String replayName = "MM_" + arena.getId() + "_" + System.currentTimeMillis();
+                arena.setReplayId(replayName);
+                
+                List<Player> arenaPlayers = new ArrayList<>();
+                for (GamePlayer gp : arena.getPlayers().values()) {
+                    Player p = Bukkit.getPlayer(gp.getUuid());
+                    if (p != null && p.isOnline()) {
+                        arenaPlayers.add(p);
+                    }
+                }
+                
+                String worldName = arena.getSpawnPoints().isEmpty() ? arena.getMapName() : arena.getSpawnPoints().get(0).getWorldName();
+                me.jumper251.replay.api.ReplayAPI.getInstance().recordReplay(replayName, Bukkit.getConsoleSender(), arenaPlayers, worldName);
+                com.minecraft.murdermystery.utils.Logger.info("Started recording replay for arena " + arena.getId() + " with ID: " + replayName);
+            }
+        } catch (Exception e) {
+            com.minecraft.murdermystery.utils.Logger.warning("Failed to start replay for arena " + arena.getId() + ": " + e.getMessage());
+        }
+        
         assignRoles(arena);
         
         // Track all players at game start (including those who may quit later)
@@ -1177,6 +1201,21 @@ public class ArenaManager {
         }
     }
     
+    /**
+     * Called from PlayerSpawnLocationEvent (fires before the player is placed in the world).
+     * Returns the lobbySpawn of the pending arena so the player spawns there directly,
+     * avoiding any flash of their previous logout location.
+     * Does NOT consume the pendingJoins entry — handlePlayerJoin still needs it.
+     */
+    public org.bukkit.Location getPendingSpawnLocation(UUID playerUUID) {
+        String pendingArenaId = pendingJoins.get(playerUUID); // peek, don't remove
+        if (pendingArenaId == null) return null;
+        Arena arena = arenas.get(pendingArenaId);
+        if (arena == null) return null;
+        ArenaLocation lobbySpawn = arena.getLobbySpawn();
+        return (lobbySpawn != null) ? lobbySpawn.toLocation() : null;
+    }
+
     public void handlePlayerJoin(Player player) {
         String pendingArenaId = pendingJoins.remove(player.getUniqueId());
         if (pendingArenaId != null) {
