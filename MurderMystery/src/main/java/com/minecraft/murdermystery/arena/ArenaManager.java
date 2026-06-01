@@ -99,16 +99,27 @@ public class ArenaManager {
                 arena.setActive(arenaSection.getBoolean("active", false));
                 
                 String uuidStr = arenaSection.getString("arenaUUID");
+                boolean needsSave = false;
                 if (uuidStr != null && !uuidStr.isEmpty()) {
                     try { 
                         arena.setArenaUUID(UUID.fromString(uuidStr)); 
                     } catch (Exception e) {
                         Logger.warning("Invalid UUID for arena " + arenaId + ", generating new one");
-                        arena.setArenaUUID(UUID.randomUUID());
+                        UUID newUUID = UUID.randomUUID();
+                        arena.setArenaUUID(newUUID);
+                        arenaSection.set("arenaUUID", newUUID.toString());
+                        needsSave = true;
                     }
                 } else {
-                    arena.setArenaUUID(UUID.randomUUID());
-                    Logger.info("Generated new UUID for arena " + arenaId);
+                    UUID newUUID = UUID.randomUUID();
+                    arena.setArenaUUID(newUUID);
+                    arenaSection.set("arenaUUID", newUUID.toString());
+                    needsSave = true;
+                    Logger.info("Generated new UUID for arena " + arenaId + ": " + newUUID);
+                }
+                
+                if (needsSave) {
+                    plugin.getConfigManager().saveArenasConfig();
                 }
                 
                 if (arenaSection.contains("lobbySpawn")) {
@@ -176,8 +187,15 @@ public class ArenaManager {
                 }
                 
                 int totalPlayersWaiting = arena.getPlayerCount();
-                int murderersWaiting = calculateMurdererCount(totalPlayersWaiting);
-                int detectivesWaiting = calculateDetectiveCount(totalPlayersWaiting);
+                int murderersWaiting = calculateMurdererCount(totalPlayersWaiting, arena.getGameMode());
+                int detectivesWaiting = calculateDetectiveCount(totalPlayersWaiting, arena.getGameMode());
+                
+                for (GamePlayer gp : arena.getPlayers().values()) {
+                    Player p = Bukkit.getPlayer(gp.getUuid());
+                    if (p != null && p.isOnline()) {
+                        plugin.getScoreboardManager().updateScoreboard(p, arena);
+                    }
+                }
                 
                 for (GamePlayer gp : arena.getPlayers().values()) {
                     Player p = Bukkit.getPlayer(gp.getUuid());
@@ -203,9 +221,9 @@ public class ArenaManager {
                 float xpFraction = arena.getStartingCountdown() > 0
                         ? Math.min(1f, Math.max(0f, (float) countdown / arena.getStartingCountdown())) : 0f;
                 int totalPlayersNow = arena.getPlayerCount();
-                int murderersNeeded  = calculateMurdererCount(totalPlayersNow);
-                int detectivesNeeded = calculateDetectiveCount(totalPlayersNow);
-                int innocentsNeeded  = totalPlayersNow - murderersNeeded - detectivesNeeded;
+                int murderersNeeded  = calculateMurdererCount(totalPlayersNow, arena.getGameMode());
+                int detectivesNeeded = calculateDetectiveCount(totalPlayersNow, arena.getGameMode());
+                
                 for (GamePlayer gpXp : arena.getPlayers().values()) {
                     Player pXp = Bukkit.getPlayer(gpXp.getUuid());
                     if (pXp != null && pXp.isOnline()) {
@@ -274,10 +292,44 @@ public class ArenaManager {
     
     private void startGame(Arena arena) {
         arena.setState(ArenaState.IN_GAME);
-        arena.setGameStartTime(System.currentTimeMillis());
+        long gameStartTime = System.currentTimeMillis();
+        arena.setGameStartTime(gameStartTime);
         arena.broadcast("§a游戏开始！");
         
+        // Start KReplay recording
+        try {
+            if (Bukkit.getPluginManager().getPlugin("KReplay") != null || 
+                Bukkit.getPluginManager().getPlugin("AdvancedReplay") != null) {
+                
+                String replayName = "MM_" + arena.getId() + "_" + System.currentTimeMillis();
+                arena.setReplayId(replayName);
+                
+                List<Player> arenaPlayers = new ArrayList<>();
+                for (GamePlayer gp : arena.getPlayers().values()) {
+                    Player p = Bukkit.getPlayer(gp.getUuid());
+                    if (p != null && p.isOnline()) {
+                        arenaPlayers.add(p);
+                    }
+                }
+                
+                String worldName = arena.getSpawnPoints().isEmpty() ? arena.getMapName() : arena.getSpawnPoints().get(0).getWorldName();
+                me.jumper251.replay.api.ReplayAPI.getInstance().recordReplay(replayName, Bukkit.getConsoleSender(), arenaPlayers, worldName);
+                com.minecraft.murdermystery.utils.Logger.info("Started recording replay for arena " + arena.getId() + " with ID: " + replayName);
+            }
+        } catch (Exception e) {
+            com.minecraft.murdermystery.utils.Logger.warning("Failed to start replay for arena " + arena.getId() + ": " + e.getMessage());
+        }
+        
         assignRoles(arena);
+        
+        // Track all players at game start (including those who may quit later)
+        // Also set joinTime to game start time (not arena join time)
+        arena.getAllGamePlayers().clear();
+        for (GamePlayer gp : arena.getPlayers().values()) {
+            gp.setJoinTime(gameStartTime); // Set survival time start point
+            arena.getAllGamePlayers().put(gp.getUuid(), gp);
+        }
+        
         teleportPlayers(arena);
         
         // Initialize reward tracking for all players
@@ -350,8 +402,10 @@ public class ArenaManager {
         List<GamePlayer> availablePlayers = new ArrayList<>(arena.getPlayers().values());
         
         int totalPlayers = availablePlayers.size();
-        int murdererCount = calculateMurdererCount(totalPlayers);
-        int detectiveCount = calculateDetectiveCount(totalPlayers);
+        String gameMode = arena.getGameMode();
+        
+        int murdererCount = calculateMurdererCount(totalPlayers, gameMode);
+        int detectiveCount = calculateDetectiveCount(totalPlayers, gameMode);
         
         // 分配凶手 (加权随机)
         for (int i = 0; i < murdererCount && !availablePlayers.isEmpty(); i++) {
@@ -475,18 +529,36 @@ public class ArenaManager {
         return "§c凶手 " + pmPct + "% §8| §b侦探 " + pdPct + "%";
     }
 
-    private int calculateMurdererCount(int totalPlayers) {
-        if (totalPlayers <= 5) return 1;
-        if (totalPlayers <= 10) return 2;
-        if (totalPlayers <= 15) return 3;
-        return Math.max(1, totalPlayers / 5);
+    private int calculateMurdererCount(int totalPlayers, String gameMode) {
+        if (totalPlayers < 2) return 0;
+        
+        // Double mode (MULTI) has 2x murderers
+        boolean isDoubleMode = "MULTI".equalsIgnoreCase(gameMode);
+        int multiplier = isDoubleMode ? 2 : 1;
+        
+        int baseCount;
+        if (totalPlayers <= 5) baseCount = 1;
+        else if (totalPlayers <= 10) baseCount = 2;
+        else if (totalPlayers <= 15) baseCount = 3;
+        else baseCount = Math.max(1, totalPlayers / 5);
+        
+        return Math.min(baseCount * multiplier, totalPlayers - 1);
     }
     
-    private int calculateDetectiveCount(int totalPlayers) {
-        if (totalPlayers <= 3) return 1;
-        if (totalPlayers <= 8) return 1;
-        if (totalPlayers <= 12) return 2;
-        return Math.max(1, totalPlayers / 6);
+    private int calculateDetectiveCount(int totalPlayers, String gameMode) {
+        if (totalPlayers < 3) return 0;
+        
+        // Double mode (MULTI) has 2x detectives
+        boolean isDoubleMode = "MULTI".equalsIgnoreCase(gameMode);
+        int multiplier = isDoubleMode ? 2 : 1;
+        
+        int baseCount;
+        if (totalPlayers <= 3) baseCount = 1;
+        else if (totalPlayers <= 8) baseCount = 1;
+        else if (totalPlayers <= 12) baseCount = 2;
+        else baseCount = Math.max(1, totalPlayers / 6);
+        
+        return Math.min(baseCount * multiplier, totalPlayers - 1);
     }
     
     private void teleportPlayers(Arena arena) {
@@ -508,15 +580,6 @@ public class ArenaManager {
                 if (spawn != null && spawn.toLocation() != null) {
                     player.teleport(spawn.toLocation());
                 }
-            }
-        }
-    }
-    
-    private void giveItems(Arena arena) {
-        for (GamePlayer gp : arena.getPlayers().values()) {
-            Player player = Bukkit.getPlayer(gp.getUuid());
-            if (player != null && player.isOnline()) {
-                plugin.getGameItemManager().giveRoleItems(player, gp, true);
             }
         }
     }
@@ -628,6 +691,25 @@ public class ArenaManager {
     }
     
     private void handlePlayerLeaveInGame(Player player, GamePlayer gamePlayer, Arena arena) {
+        // Mark player as dead when they quit during game
+        if (gamePlayer.isAlive()) {
+            gamePlayer.addDeath();
+        }
+        
+        // Apply quit penalty
+        if (plugin.getConfigManager().getRewardsConfig().getBoolean("Penalties.Enabled", true)) {
+            plugin.getRewardManager().initializePlayer(player.getUniqueId());
+            int expPenalty = plugin.getConfigManager().getRewardsConfig().getInt("Penalties.QuitEarly.Experience", -50);
+            int coinsPenalty = plugin.getConfigManager().getRewardsConfig().getInt("Penalties.QuitEarly.Coins", -20);
+            
+            // Apply penalty directly to stats
+            PlayerStats stats = getPlayerStatsCache(player.getUniqueId());
+            if (stats != null) {
+                stats.addExperience(expPenalty);
+                stats.setCoins(Math.max(0, stats.getCoins() + coinsPenalty));
+            }
+        }
+        
         boolean dropBow = plugin.getConfigManager().getMainConfig()
             .getBoolean("Bow.Detective.DropOnDeath", true);
         
@@ -927,6 +1009,7 @@ public class ArenaManager {
             // 清理统计数据缓存，强制下次重新加载最新数据
             statsCache.remove(uuid);
         }
+        arena.getAllGamePlayers().clear();
         arena.getSpawnedGold().clear();
         arena.setDetectiveBowDropped(false);
         arena.setDetectiveBowLocation(null);
@@ -1118,6 +1201,21 @@ public class ArenaManager {
         }
     }
     
+    /**
+     * Called from PlayerSpawnLocationEvent (fires before the player is placed in the world).
+     * Returns the lobbySpawn of the pending arena so the player spawns there directly,
+     * avoiding any flash of their previous logout location.
+     * Does NOT consume the pendingJoins entry — handlePlayerJoin still needs it.
+     */
+    public org.bukkit.Location getPendingSpawnLocation(UUID playerUUID) {
+        String pendingArenaId = pendingJoins.get(playerUUID); // peek, don't remove
+        if (pendingArenaId == null) return null;
+        Arena arena = arenas.get(pendingArenaId);
+        if (arena == null) return null;
+        ArenaLocation lobbySpawn = arena.getLobbySpawn();
+        return (lobbySpawn != null) ? lobbySpawn.toLocation() : null;
+    }
+
     public void handlePlayerJoin(Player player) {
         String pendingArenaId = pendingJoins.remove(player.getUniqueId());
         if (pendingArenaId != null) {

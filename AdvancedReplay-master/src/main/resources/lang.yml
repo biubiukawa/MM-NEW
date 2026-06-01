@@ -1,0 +1,237 @@
+# ===============================================================
+# KReplay 语言配置文件
+# ===============================================================
+# 
+# 说明：
+# 1. 此文件包含插件的所有提示信息
+# 2. 支持颜色代码（使用 & 符号）
+# 3. 支持变量替换（使用 {变量名} 格式）
+# 4. 修改后使用 /replay reload 重载
+# 
+# ===============================================================
+
+# ==================== 基础信息 ====================
+# 插件前缀，会显示在所有消息前面
+prefix: "&8[&3KReplay&8] &r&7"
+
+# ==================== 命令相关 ====================
+command:
+  # 命令语法提示
+  syntax: "用法: &6/{command} {args}"
+  
+  # 命令概览格式
+  overview: "&6/{command} {args} &7 - {desc}"
+  
+  # 命令未找到
+  not_found: "&7未找到命令。"
+  
+  # 权限不足
+  no_permission: "&c权限不足"
+
+# ==================== 质量等级 ====================
+general:
+  quality_low: "&c低"
+  quality_medium: "&e中"
+  quality_high: "&a高"
+
+# ==================== 回放播放 ====================
+replaying:
+  # 世界不存在
+  world_not_found: "&c此回放的世界不存在或未加载。 ({world})"
+  
+  # 观看结束
+  finish_watching: "回放结束。"
+  finish_paused: "回放结束并已暂停。"
+  
+  # 玩家状态
+  player_death: "&6{name} &7死亡了。"
+  player_leave: "&6{name} &7离开了游戏。"
+  player_join: "&6{name} &7加入了游戏。"
+
+# ==================== 回放管理 ====================
+replay:
+  # 回放未找到
+  not_found: "&c未找到回放。"
+  
+  # 开始录制
+  start: "&a成功开始录制 &e{replay}&7。\n&7使用 &6/Replay stop {replay}&7 来保存它。"
+  start_timed: "&a成功开始录制 &e{replay}&7。\n&7回放将在 &6{duration}&7 秒后保存"
+  start_info: "&7信息：您正在录制所有在线玩家。"
+  start_global: "&7开始录制全局回放..."
+  recording_global: "&7目前正在录制全局..."
+  start_exists: "&c回放已存在。"
+  start_too_long: "&c回放名称过长。"
+  start_name_invalid: "&c回放名称包含无效字符。"
+  
+  # 停止录制
+  stop_saving: "正在保存回放 &e{replay}&7..."
+  stop_no_save: "&7成功停止回放 &e{replay}"
+  stop_saved: "&7成功保存回放"
+  stop_saved_to: "&7成功保存回放到 &o{path}"
+  stop_exists: "&c回放已存在。使用 &o-force &r&c覆盖或 &o-nosave &r&c放弃录制。"
+  
+  # 删除回放
+  delete: "&a成功删除回放。"
+  
+  # 退出回放
+  leave: "&c您需要先播放一个回放"
+  
+  # 播放回放
+  play: "回放已加载。时长 &e{duration}&7 秒。"
+  play_load: "正在加载回放 &e{replay}&7..."
+  play_error: "&c加载 &o{replay}.replay &r&c时出错。请查看控制台获取更多详情。"
+  
+  # 时间跳跃
+  jump: "跳转到 &e{time} &7秒..."
+  jump_invalid: "&c时间必须在 1 到 {duration} 之间"
+  jump_not_in_replay: "&c您需要先播放一个回放"
+  
+  # 回放信息
+  info_loading: "正在加载回放 &e{replay}&7..."
+  info:
+    header: "&c» &7关于 &e&l{replay} &c的信息 &c«"
+    space: " "
+    creator: "&7&o创建者：&9{creator}"
+    duration: "&7&o时长：&6{duration} &7&o秒"
+    players: "&7&o玩家：&6{players}"
+    quality: "&7&o质量：{quality}"
+    entities: "&7&o实体：&6{entities}"
+  info_hover:
+    part1: "&7&o录制数据："
+    part2: "&6&n{action_count}&r"
+    part3: "&7{data}：&b{amount}"
+    part4: " &7&o个动作"
+  
+  # 回放列表
+  list_header: "可用回放：&8(&6{replays}&8) &7| 页面：&e{page}&7/&e{pages}"
+  list_entry: " &6&o{date}    &e{replay}"
+  list_no_replays: "&c未找到回放。"
+  list_hover:
+    header: "&7回放 &e&l{replay}"
+    space: " "
+    creator: "&7创建者：&6{creator}"
+    duration: "&7时长：&6{duration} &8秒"
+    space2: " "
+    action: "&7点击播放！"
+  
+  # 迁移回放
+  migrate: "&7正在迁移回放到 &e{option}"
+  migrate_error: "&c您不能迁移到相同的系统。"
+  migrate_invalid: "&c无效参数。{options}"
+  
+  # 重载配置
+  reload: "&a成功重新加载配置。"
+
+# ==================== UUID相关 ====================
+uuid:
+  # 需要MySQL
+  mysql_required: "§c通过UUID播放回放需要启用MySQL数据库和元数据存储。"
+  
+  # 数据库不支持
+  db_not_supported: "§c当前数据库服务不支持UUID查询。"
+  
+  # 未知模式
+  unknown_mode: "§c未知的模式。可用模式: real, anonymous"
+  
+  # 已在观看
+  already_watching: "§c您已经在观看回放了。"
+  
+  # 无效格式
+  invalid_format: "§c无效的UUID格式。"
+  
+  # 未找到
+  not_found: "§c未找到UUID为 {uuid} 的回放。"
+
+# ==================== NPC相关 ====================
+npc:
+  # 没有库存记录
+  no_inventory: "没有该 NPC 的库存记录（请在录制时开启 inventory.full_snapshot）"
+  
+  # 选择重置
+  selection_reset: "已重置选择（不能选择同一个 NPC 两次）"
+  
+  # 第一个NPC不存在
+  first_not_exist: "第一个 NPC 已不存在，已重置选择"
+  
+  # 距离无效
+  distance_invalid: "无法计算距离：NPC 位置无效"
+  
+  # 不同世界
+  different_world: "无法计算距离：两个 NPC 不在同一个世界"
+  
+  # 距离格式
+  distance_format: "NPC 距离: §f{distance}§7 格"
+  
+  # 选择第一个NPC
+  measure_first: "已选择第一个 NPC: §f{npc}"
+
+# ==================== 重新格式化 ====================
+reformat:
+  # 进行中
+  progress: "正在重新格式化回放文件..."
+  
+  # 完成
+  finished: "§a完成。详情请查看控制台。"
+
+# ==================== GUI相关 ====================
+gui:
+  # 传送器
+  teleporter:
+    next_page: "&a下一页"
+    previous_page: "&a上一页"
+
+# ==================== 命令描述 ====================
+cmd:
+  desc:
+    start: "录制新的回放"
+    stop: "停止并保存回放"
+    play: "播放回放"
+    info: "查看回放信息"
+    delete: "删除回放"
+    jump: "在回放中跳跃时间"
+    leave: "离开回放"
+    list: "列出所有回放"
+    reload: "重载配置"
+    migrate: "迁移回放"
+    play_anon: "以匿名模式播放回放"
+    play_uuid: "通过UUID播放回放"
+    reformat: "重新格式化回放文件"
+
+# ==================== 提示 ====================
+# 
+# 颜色代码：
+# &0 - 黑色     &1 - 深蓝     &2 - 深绿     &3 - 深青
+# &4 - 深红     &5 - 紫色     &6 - 金色     &7 - 灰色
+# &8 - 深灰     &9 - 蓝色     &a - 绿色     &b - 青色
+# &c - 红色     &d - 粉色     &e - 黄色     &f - 白色
+# &k - 魔法     &l - 粗体     &m - 删除线   &n - 下划线
+# &o - 斜体     &r - 重置
+#
+# 格式代码：
+# {name} - 玩家名称
+# {replay} - 回放名称
+# {duration} - 时长
+# {date} - 日期
+# {creator} - 创建者
+# {uuid} - UUID
+# {command} - 命令
+# {args} - 参数
+# {desc} - 描述
+# {distance} - 距离
+# {npc} - NPC名称
+# {time} - 时间
+# {page} - 页码
+# {pages} - 总页数
+# {replays} - 回放数量
+# {players} - 玩家数
+# {entities} - 实体数
+# {quality} - 质量
+# {action_count} - 动作数
+# {data} - 数据类型
+# {amount} - 数量
+# {option} - 选项
+# {options} - 选项列表
+# {path} - 路径
+# {message} - 消息
+#
+# ===============================================================

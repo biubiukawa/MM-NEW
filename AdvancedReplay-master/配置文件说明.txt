@@ -1,0 +1,256 @@
+KReplay 配置文件详细说明
+========================
+
+本文档详细说明 KReplay 插件的各项配置，特别是 MySQL 数据库和世界录制相关设置。
+
+目录：
+1. config.yml - 主配置文件
+2. mysql.yml - 数据库配置文件
+3. items.yml - 物品配置文件
+4. lang.yml - 语言文件
+
+1. config.yml - 主配置文件
+--------------------------
+
+【基础设置】
+- max_length: 最大录制时长（秒），0表示无限制
+  默认值：3600（1小时）
+  建议：根据服务器性能调整，过长的录制会占用大量存储空间
+
+- record_on_startup: 服务器启动时自动录制
+  默认值：false
+  注意：启用后会持续录制所有玩家，请确保存储空间充足
+
+- save_on_stop: 停止录制时自动保存
+  默认值：false
+  说明：如果为false，停止录制时需要手动选择是否保存
+
+- use_mysql: 是否使用MySQL数据库存储
+  默认值：false
+  重要：启用前必须先配置 mysql.yml 文件
+
+- store_metadata_mysql: 是否在MySQL中存储元数据
+  默认值：false
+  说明：即使不使用MySQL存储回放文件，也可以将元数据存储在数据库中
+
+- server_name: 服务器名称
+  默认值：server
+  用途：多服务器环境下区分不同服务器的回放
+
+- quality: 录制质量
+  可选值：low（低）/medium（中）/high（高）
+  默认值：high
+  影响：高质量会记录更多细节，但文件更大
+
+- cleanup_replays: 自动清理天数
+  默认值：-1（禁用）
+  说明：自动删除超过指定天数的回放文件
+
+【回放设置】
+- end.pause_last_tick: 回放结束时在最后一帧暂停
+  默认值：false
+  说明：启用后，回放播放完毕会暂停在最后一帧，而不是直接退出
+
+- world.reset_changes: 回放结束后重置世界变化
+  默认值：false
+  说明：是否在回放结束后恢复回放期间的世界变化
+
+- anonymous.prefix: 匿名模式前缀
+  默认值：ATG
+  用途：匿名模式下玩家名称的前缀
+
+- real_name.prefix: 实名回放NPC姓名标签前缀
+  默认值：空（不显示前缀）
+  说明：在实名模式下，NPC头顶显示的名称前缀
+  注意：这个前缀只影响视觉显示，API获取的仍是原始名称
+  示例：设置为 "[回放] "，NPC将显示为 "[回放] PlayerName"
+
+- progress_display: 进度显示类型
+  可选值：xp_bar（经验条）/action_bar（动作条）/none（不显示）
+  默认值：xp_bar
+
+【录制设置】
+- blocks.enabled: 是否记录方块变化
+  默认值：true
+  说明：记录方块的放置和破坏
+
+- blocks.real_changes: 只记录真实变化
+  默认值：true
+  说明：优化性能，只记录实际发生变化的方块
+
+- entities.enabled: 是否记录实体
+  默认值：false
+  说明：记录生物、NPC等实体的行为
+
+- entities.items.enabled: 是否记录物品掉落
+  默认值：true
+  说明：记录物品掉落和拾取
+
+- inventory.full_snapshot.enabled: 是否记录完整背包快照
+  默认值：false
+  说明：定期保存玩家完整背包，用于精确回放
+
+- inventory.full_snapshot.interval_ticks: 背包快照间隔
+  默认值：20（1秒）
+  说明：每隔多少tick保存一次背包快照
+
+- chat.enabled: 是否记录聊天消息
+  默认值：false
+  说明：记录玩家聊天内容
+
+【世界录制设置 - 重要】
+- world.separate: 是否分世界录制
+  默认值：false
+  重要说明：
+  * false：录制所有世界的行为，回放时需要对应的世界存在
+  * true：只录制指定世界的行为，需要配置 worlds 列表
+
+- world.worlds: 要录制的世界列表
+  默认值：空列表
+  说明：
+  * 当 world.separate 为 true 时，只有此列表中的世界会被录制
+  * 当 world.separate 为 false 时，此设置无效
+  * 如果使用 MySQL，此列表也可以在 mysql.yml 的 worlds 中配置
+
+示例配置：
+```yaml
+recording:
+  world:
+    separate: true
+    worlds:
+      - world
+      - world_nether
+      - world_the_end
+```
+
+2. mysql.yml - 数据库配置文件
+----------------------------
+
+【数据库连接设置】
+- host: 数据库服务器地址
+  默认值：localhost
+  示例：192.168.1.100
+
+- port: 数据库端口
+  默认值：3306
+
+- username: 数据库用户名
+  默认值：username
+  需要修改为实际用户名
+
+- password: 数据库密码
+  默认值：password
+  需要修改为实际密码
+
+- database: 数据库名称
+  默认值：database
+  需要修改为实际数据库名
+
+- prefix: 表前缀
+  默认值：空
+  说明：用于在同一数据库中区分多个服务器的数据
+
+【世界配置】
+- worlds: 世界列表
+  说明：如果配置了此列表，会覆盖 config.yml 中的 worlds 设置
+  用途：可以在数据库中统一管理多服务器的世界配置
+
+示例配置：
+```yaml
+host: localhost
+port: 3306
+username: minecraft
+password: mypassword
+database: kreplay
+prefix: server1_
+worlds:
+  - world
+  - survival
+  - creative
+```
+
+【数据库设置步骤】
+1. 创建数据库：
+   CREATE DATABASE kreplay;
+   
+2. 创建用户并授权：
+   CREATE USER 'minecraft'@'%' IDENTIFIED BY 'mypassword';
+   GRANT ALL PRIVILEGES ON kreplay.* TO 'minecraft'@'%';
+   FLUSH PRIVILEGES;
+
+3. 修改 mysql.yml 配置文件
+
+4. 在 config.yml 中设置 use_mysql: true
+
+5. 重启服务器或使用 /replay reload 重载配置
+
+3. items.yml - 物品配置文件
+--------------------------
+
+此文件配置回放控制物品的显示名称、材质和皮肤纹理。
+
+物品列表：
+- TELEPORT: 传送物品（指南针）
+- MEASURE: 测量工具（木棍）
+- SPEED: 速度控制（时钟）
+- LEAVE: 离开回放（橡木门）
+- RESUME: 继续播放（粘液块）
+- INVENTORY: 查看库存（箱子）
+- FORWARD: 前进10秒（玩家头颅）
+- BACKWARD: 后退10秒（玩家头颅）
+- PAUSE: 暂停（玩家头颅）
+
+配置格式：
+```yaml
+物品名称:
+  name: "显示名称"
+  id: "材质类型"
+  slot: 物品栏位置
+  enabled: true/false
+  texture: "Base64纹理" # 仅头颅物品
+  owner: "头颅所有者" # 旧版本兼容
+```
+
+4. lang.yml - 语言文件
+--------------------
+
+包含所有插件消息的文本，支持完全自定义。
+
+常用消息键：
+- prefix: 消息前缀
+- command.*: 命令相关消息
+- replay.*: 回放相关消息
+- gui.*: 界面相关消息
+
+5. 常见问题解答
+---------------
+
+Q: 为什么回放无法播放？
+A: 检查以下几点：
+1. 回放对应的世界是否存在
+2. 如果启用了分世界录制，确认该世界在录制列表中
+3. 检查回放文件是否损坏
+
+Q: MySQL 连接失败怎么办？
+A: 检查：
+1. 数据库服务是否运行
+2. 用户名密码是否正确
+3. 防火墙是否允许连接
+4. 数据库用户是否有足够权限
+
+Q: 如何减少回放文件大小？
+A: 可以：
+1. 降低录制质量
+2. 禁用不必要的录制选项（如实体、聊天）
+3. 启用 real_changes 优化
+4. 设置自动清理
+
+Q: 多服务器如何配置？
+A: 建议：
+1. 每个服务器使用不同的 server_name
+2. 使用 MySQL 数据库统一存储
+3. 配置不同的表前缀
+
+========================
+文档更新日期：2026年1月
+========================

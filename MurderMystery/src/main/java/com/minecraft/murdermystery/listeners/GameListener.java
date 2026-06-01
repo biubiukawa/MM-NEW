@@ -126,7 +126,12 @@ public class GameListener implements Listener {
             }
         }
 
-        if (event.getFinalDamage() >= victim.getHealth()) {
+        if (event.getFinalDamage() >= victim.getHealth() && event.getDamage() < 100.0) {
+            // Only handle death here if it wasn't already handled by the instant kill logic
+            event.setCancelled(true);
+            handlePlayerDeath(victim, victimGP, attacker, attackerGP, arena, deathCause);
+        } else if (event.getDamage() >= 100.0) {
+            // For instant kills (sword/bow), we always handle death
             event.setCancelled(true);
             handlePlayerDeath(victim, victimGP, attacker, attackerGP, arena, deathCause);
         }
@@ -212,6 +217,9 @@ public class GameListener implements Listener {
             if (cause == GameEndManager.DeathCause.SHOT_BY_INNOCENT && victimGP.getRole() == Role.MURDERER) {
                 // Innocent killed murderer with bow
                 plugin.getRewardManager().rewardSpecialEvent(killer, "DetectiveBow.KillMurdererWithBow");
+            } else if (cause == GameEndManager.DeathCause.SHOT_BY_DETECTIVE && victimGP.getRole() == Role.MURDERER) {
+                // Detective killed murderer with bow
+                plugin.getRewardManager().rewardSpecialEvent(killer, "Detective.KillMurderer");
             }
         }
 
@@ -667,14 +675,41 @@ public class GameListener implements Listener {
                 return;
             }
             
-            // In-game, prevent moving critical items like tracker compass
-            ItemStack item = event.getCurrentItem();
-            if (item != null && item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
-                String name = ChatColor.stripColor(item.getItemMeta().getDisplayName());
-                if (name.contains("追踪器") || name.contains("返回大厅")) {
-                    event.setCancelled(true);
-                }
+            // In-game, prevent moving all game items to maintain slot positions
+            ItemStack currentItem = event.getCurrentItem();
+            ItemStack cursorItem = event.getCursor();
+            
+            // Check current item
+            if (currentItem != null && isGameItem(currentItem)) {
+                event.setCancelled(true);
+                return;
+            }
+            
+            // Check cursor item
+            if (cursorItem != null && isGameItem(cursorItem)) {
+                event.setCancelled(true);
+                return;
             }
         }
+    }
+    
+    private boolean isGameItem(ItemStack item) {
+        if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) {
+            return false;
+        }
+        
+        String name = ChatColor.stripColor(item.getItemMeta().getDisplayName());
+        
+        // Check for all game-related items that should not be moved
+        return name.contains("追踪器") || 
+               name.contains("返回大厅") || 
+               name.contains("再来一局") ||
+               name.contains("商店") ||
+               name.contains("快速开始") ||
+               plugin.getGameItemManager().isMurdererSword(item) ||
+               plugin.getGameItemManager().isDetectiveBow(item) ||
+               plugin.getGameItemManager().isInnocentBow(item) ||
+               plugin.getGameItemManager().isPlayerTrackerCompass(item) ||
+               plugin.getGameItemManager().isBowTrackerCompass(item);
     }
 }

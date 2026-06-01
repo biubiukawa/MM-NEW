@@ -32,12 +32,17 @@ public class GoldListener implements Listener {
         GamePlayer gp = plugin.getArenaManager().getGamePlayer(player.getUniqueId());
         if (gp == null || gp.getArena() == null) return;
         
+        Arena arena = gp.getArena();
+        
+        if (!arena.getState().isInGame()) {
+            event.setCancelled(true);
+            return;
+        }
+        
         if (!gp.isAlive() || gp.getRole() == Role.SPECTATOR) {
             event.setCancelled(true);
             return;
         }
-
-        Arena arena = gp.getArena();
         
         event.setCancelled(true);
         item.remove();

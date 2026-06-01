@@ -29,7 +29,6 @@ public class MapSelectorGUI extends BaseGUI {
     private static String getModeDisplayName(String gameMode) {
         switch (gameMode.toUpperCase()) {
             case "MULTI":      return "&d双倍麻烦";
-            case "INFECTION":  return "&c感染模式";
             default:           return "&f经典模式";
         }
     }
@@ -110,6 +109,11 @@ public class MapSelectorGUI extends BaseGUI {
             lore.add(ChatColor.translateAlternateColorCodes('&',
                     (hasSlots ? "&a" : "&c") + (hasSlots ? "可加入" : "暂无空位")));
             lore.add("");
+            
+            // Display game mode
+            String modeDisplay = getModeDisplayName(gameMode);
+            lore.add(ChatColor.translateAlternateColorCodes('&', "&7模式: " + modeDisplay));
+            
             lore.add(ChatColor.translateAlternateColorCodes('&',
                     "&7空闲竞技场: &a" + available + " &8/ &7" + c[2]));
             lore.add(ChatColor.translateAlternateColorCodes('&',

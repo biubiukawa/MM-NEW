@@ -1,0 +1,80 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.0'
+    id 'maven-publish'
+}
+
+
+repositories {
+    mavenCentral()
+    maven { url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/" }
+    // ProtocolLib repo
+    maven { url "https://repo.dmulloy2.net/repository/public/" }
+    // Libby repo (AlessioDP)
+    maven { url = "https://repo.alessiodp.com/releases/" }
+    maven { url = 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
+}
+
+dependencies {
+    implementation project(':legacy')
+
+    compileOnly "org.spigotmc:spigot-api:1.21.11-R0.1-SNAPSHOT"
+    compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
+
+    // Libby dependency manager
+    implementation 'net.byteflux:libby-bukkit:1.3.1'
+    
+    // S3 storage backend
+    compileOnly 'io.minio:minio:8.5.12'
+    // Zstd compression
+    implementation 'com.github.luben:zstd-jni:1.5.6-3'
+}
+
+allprojects {
+    group = 'me.jumper251.replay'
+    version = '1.8.18'
+
+    apply plugin: 'java'
+    apply plugin: 'maven-publish'
+
+    java {
+        sourceCompatibility = 17
+        targetCompatibility = 17
+    }
+
+    compileJava {
+        options.encoding("UTF-8")
+    }
+
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                groupId project.group
+                artifactId project.name
+                version project.version
+                from components.java
+            }
+        }
+    }
+}
+
+shadowJar {
+    archiveFileName = 'Replay.jar'
+
+    relocate 'net.byteflux.libby', 'me.jumper251.replay.libs.net.byteflux.libby'
+    relocate 'com.comphenix.packetwrapper', 'me.jumper251.replay.libs.com.comphenix.packetwrapper'
+    // Note: Cannot relocate com.github.luben (Zstd) as it breaks native library loading
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties props
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand props
+    }
+}
+
+build {
+    dependsOn shadowJar
+}

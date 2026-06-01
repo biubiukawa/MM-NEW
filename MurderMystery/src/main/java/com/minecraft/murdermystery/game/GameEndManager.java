@@ -45,11 +45,30 @@ public class GameEndManager {
     public void endGame(Arena arena, EndReason reason, GamePlayer hero) {
         arena.setState(ArenaState.ENDING);
 
-        List<GamePlayer> murderers = arena.getPlayers().values().stream()
+        // Stop KReplay recording
+        if (arena.getReplayId() != null) {
+            try {
+                if (Bukkit.getPluginManager().getPlugin("KReplay") != null || 
+                    Bukkit.getPluginManager().getPlugin("AdvancedReplay") != null) {
+                    me.jumper251.replay.api.ReplayAPI.getInstance().stopReplay(arena.getReplayId(), true);
+                    com.minecraft.murdermystery.utils.Logger.info("Stopped recording replay for arena " + arena.getId() + " with ID: " + arena.getReplayId());
+                }
+            } catch (Exception e) {
+                com.minecraft.murdermystery.utils.Logger.warning("Failed to stop replay for arena " + arena.getId() + ": " + e.getMessage());
+            }
+            arena.setReplayId(null);
+        }
+
+        // Use allGamePlayers to include players who quit during the game
+        java.util.Map<java.util.UUID, GamePlayer> allPlayers = arena.getAllGamePlayers().isEmpty() 
+            ? arena.getPlayers() 
+            : arena.getAllGamePlayers();
+        
+        List<GamePlayer> murderers = allPlayers.values().stream()
             .filter(gp -> gp.getAssignedRole() == Role.MURDERER)
             .collect(Collectors.toList());
         
-        List<GamePlayer> detectives = arena.getPlayers().values().stream()
+        List<GamePlayer> detectives = allPlayers.values().stream()
             .filter(gp -> gp.getAssignedRole() == Role.DETECTIVE)
             .collect(Collectors.toList());
 
@@ -251,15 +270,27 @@ public class GameEndManager {
         player.sendMessage("");
 
         String detectiveList = detectives.stream()
-            .map(gp -> (!gp.isAlive() ? "&m" : "") + gp.getName() + (!gp.isAlive() ? "&r&7" : ""))
-            .collect(Collectors.joining(", "));
+            .map(gp -> {
+                if (!gp.isAlive()) {
+                    return "&m" + gp.getName() + "&r&7";
+                } else {
+                    return gp.getName();
+                }
+            })
+            .collect(Collectors.joining("  "));
         if (detectiveList.isEmpty()) detectiveList = "无";
         
         player.sendMessage(centerText("&7侦探: " + detectiveList));
 
         String murdererList = murderers.stream()
-            .map(gp -> (!gp.isAlive() ? "&m" : "") + gp.getName() + (!gp.isAlive() ? "&r&7" : ""))
-            .collect(Collectors.joining(", "));
+            .map(gp -> {
+                if (!gp.isAlive()) {
+                    return "&m" + gp.getName() + "&r&7";
+                } else {
+                    return gp.getName();
+                }
+            })
+            .collect(Collectors.joining("  "));
         if (murdererList.isEmpty()) murdererList = "无";
         
         player.sendMessage(centerText("&7杀手: " + murdererList));

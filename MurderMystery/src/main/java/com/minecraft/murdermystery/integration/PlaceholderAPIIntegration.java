@@ -109,6 +109,13 @@ public class PlaceholderAPIIntegration extends PlaceholderExpansion {
                     return cd > 0 ? String.valueOf(cd) : "游戏中";
                 }
                 return "无";
+                
+            case "total_online":
+                // Total players in all arenas
+                int totalOnline = plugin.getArenaManager().getArenas().stream()
+                    .mapToInt(arena -> arena.getPlayerCount())
+                    .sum();
+                return String.valueOf(totalOnline);
         }
         
         if (params.startsWith("stats_")) {

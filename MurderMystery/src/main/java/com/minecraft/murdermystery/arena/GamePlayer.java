@@ -48,7 +48,7 @@ public class GamePlayer {
         this.hasNightVision = false;
         this.canSeeOtherSpectators = true;
         this.activeCurses = new HashSet<>();
-        this.joinTime = System.currentTimeMillis();
+        this.joinTime = 0; // Will be set when game starts
     }
     
     public void addKill() {
@@ -60,6 +60,14 @@ public class GamePlayer {
         this.alive = false;
         this.deathTime = System.currentTimeMillis();
         this.survivalTime = deathTime - joinTime;
+    }
+    
+    public long getSurvivalTime() {
+        // If player is still alive or survivalTime hasn't been set, calculate it now
+        if (survivalTime == 0 && joinTime > 0) {
+            return System.currentTimeMillis() - joinTime;
+        }
+        return survivalTime;
     }
     
     public void addGold(int amount) {
